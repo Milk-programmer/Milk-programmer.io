@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DentalCare Pro - AI Receptionist</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #e3f2fd, #f5f5f5);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 90vh;
+            position: relative;
+        }
+        
+        .header-gradient {
+            background: linear-gradient(135deg, #00796b, #0097a7);
+            color: white;
+            padding: 20px 25px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header-gradient::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            transform: rotate(30deg);
+        }
+        
+        .header-content {
+            position: relative;
+            z-index: 2;
+        }
+        
+        .header-content h1 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        
+        .header-content p {
+            opacity: 0.9;
+            font-size: 1rem;
+            font-weight: 300;
+        }
+        
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            overflow-y: auto;
+            background: #fafafa;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            background: #ffffff;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border: 1px solid #eee;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            padding: 14px 18px;
+            border-radius: 18px;
+            max-width: 80%;
+            animation: fadeIn 0.4s ease;
+            position: relative;
+            line-height: 1.5;
+            font-size: 0.95rem;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .bot-message {
+            background: linear-gradient(135deg, #e0f2f1, #f5f5f5);
+            border-bottom-left-radius: 6px;
+            align-self: flex-start;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+            border-left: 3px solid #00796b;
+        }
+        
+        .bot-message::after {
+            content: '🤖';
+            position: absolute;
+            left: -25px;
+            top: 0;
+            font-size: 1.2rem;
+        }
+        
+        .user-message {
+            background: linear-gradient(135deg, #00796b, #0097a7);
+            color: white;
+            border-bottom-right-radius: 6px;
+            align-self: flex-end;
+            margin-left: auto;
+            box-shadow: 0 3px 8px rgba(0,121,107,0.2);
+        }
+        
+        .user-message::after {
+            content: '👤';
+            position: absolute;
+            right: -25px;
+            top: 0;
+            font-size: 1.2rem;
+        }
+        
+        .input-area {
+            display: flex;
+            gap: 10px;
+            padding: 10px 0;
+        }
+        
+        input[type="text"] {
+            flex: 1;
+            padding: 14px 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            outline: none;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+            background: #fff;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+        }
+        
+        input[type="text"]:focus {
+            border-color: #00796b;
+            box-shadow: 0 0 0 3px rgba(0,121,107,0.2);
+        }
+        
+        button {
+            background: linear-gradient(135deg, #00796b, #0097a7);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 14px 22px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(0,121,107,0.3);
+        }
+        
+        button:hover {
+            background: linear-gradient(135deg, #005f55, #00798a);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0,121,107,0.4);
+        }
+        
+        .status {
+            text-align: center;
+            padding: 12px;
+            color: #00796b;
+            font-weight: 500;
+            font-size: 0.9rem;
+            background: rgba(0,121,107,0.05);
+            border-radius: 8px;
+            margin-top: 8px;
+        }
+        
+        .typing-indicator {
+            display: none;
+            padding: 12px;
+            color: #00796b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .typing-indicator span {
+            height: 10px;
+            width: 10px;
+            float: left;
+            margin: 0 2px;
+            background-color: #00796b;
+            display: block;
+            border-radius: 50%;
+            opacity: 0.6;
+        }
+        
+        .typing-indicator span:nth-of-type(1) {
+            animation: typing 1.2s infinite;
+        }
+        
+        .typing-indicator span:nth-of-type(2) {
+            animation: typing 1.2s infinite 0.2s;
+        }
+        
+        .typing-indicator span:nth-of-type(3) {
+            animation: typing 1.2s infinite 0.4s;
+        }
+        
+        @keyframes typing {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        
+        .quick-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px;
+            justify-content: center;
+        }
+        
+        .quick-action-btn {
+            background: linear-gradient(135deg, #e0f2f1, #f5f5f5);
+            border: none;
+            border-radius: 22px;
+            padding: 10px 16px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        }
+        
+        .quick-action-btn:hover {
+            background: linear-gradient(135deg, #00796b, #0097a7);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,121,107,0.2);
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                height: 95vh;
+            }
+            
+            .header-content h1 {
+                font-size: 1.5rem;
+            }
+            
+            .message {
+                max-width: 90%;
+                font-size: 0.9rem;
+            }
+            
+            .quick-action-btn {
+                padding: 8px 12px;
+                font-size: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-gradient">
+            <div class="header-content">
+                <h1><i class="fas fa-tooth"></i> DentalCare Pro</h1>
+                <p>Your Intelligent Dental Appointment Assistant</p>
+            </div>
+        </div>
+        
+        <div class="chat-container">
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot-message">
+                    Hello! I'm Dr. CareBot, your DentalCare AI assistant. How can I help you today? Would you like to schedule an appointment, inquire about services, or get directions?
+                </div>
+            </div>
+            
+            <div class="typing-indicator" id="typingIndicator">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            
+            <div class="input-area">
+                <input type="text" id="userInput" placeholder="Type your message here..." autocomplete="off">
+                <button id="sendButton"><i class="fas fa-paper-plane"></i> Send</button>
+            </div>
+            
+            <div class="quick-actions" id="quickActions">
+                <button class="quick-action-btn" onclick="selectQuickAction('appointment')">
+                    <i class="fas fa-calendar-check"></i> Schedule Appointment
+                </button>
+                <button class="quick-action-btn" onclick="selectQuickAction('services')">
+                    <i class="fas fa-list-alt"></i> Services Inquiry
+                </button>
+                <button class="quick-action-btn" onclick="selectQuickAction('emergency')">
+                    <i class="fas fa-heartbeat"></i> Emergency?
+                </button>
+                <button class="quick-action-btn" onclick="selectQuickAction('change')">
+                    <i class="fas fa-sync-alt"></i> Change Appointment
+                </button>
+            </div>
+            
+            <div class="status" id="statusMessage"></div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const chatMessages = document.getElementById('chatMessages');
+        const userInput = document.getElementById('userInput');
+        const sendButton = document.getElementById('sendButton');
+        const typingIndicator = document.getElementById('typingIndicator');
+        const statusMessage = document.getElementById('statusMessage');
+        const quickActions = document.getElementById('quickActions');
+
+        // Conversation state
+        let conversationState = 'initial';
+        let appointmentData = {};
+        let selectedDate = null;
+        let selectedTime = null;
+
+        // Initial bot message
+        addBotMessage("Hello! I'm Dr. CareBot, your DentalCare AI assistant. How can I help you today? Would you like to schedule an appointment, inquire about services, or get directions?");
+
+        // Event listeners
+        sendButton.addEventListener('click', handleUserInput);
+        userInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                handleUserInput();
+            }
+        });
+
+        function handleUserInput() {
+            const message = userInput.value.trim();
+            if (!message) return;
+
+            addUserMessage(message);
+            userInput.value = '';
+            showTyping();
+
+            setTimeout(() => {
+                hideTyping();
+                processMessage(message);
+            }, 1000);
+        }
+
+        function addUserMessage(text) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message', 'user-message');
+            messageDiv.textContent = text;
+            chatMessages.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        function addBotMessage(text) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message', 'bot-message');
+            messageDiv.textContent = text;
+            chatMessages.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        function showTyping() {
+            typingIndicator.style.display = 'flex';
+            scrollToBottom();
+        }
+
+        function hideTyping() {
+            typingIndicator.style.display = 'none';
+        }
+
+        function scrollToBottom() {
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function selectQuickAction(action) {
+            let message = '';
+            switch(action) {
+                case 'appointment':
+                    message = 'I would like to schedule an appointment';
+                    break;
+                case 'services':
+                    message = 'Tell me about your services';
+                    break;
+                case 'emergency':
+                    message = 'I have a dental emergency';
+                    break;
+                case 'change':
+                    message = 'I need to change my appointment';
+                    break;
+            }
+            userInput.value = message;
+            handleUserInput();
+        }
+
+        function processMessage(userMessage) {
+            const lowerMsg = userMessage.toLowerCase();
+            
+            switch(conversationState) {
+                case 'initial':
+                    if (lowerMsg.includes('appointment') || lowerMsg.includes('schedule') || lowerMsg.includes('book')) {
+                        conversationState = 'service';
+                        addBotMessage("Great! What type of dental service do you need? Our most common services:\n1. Routine Cleaning\n2. Filling\n3. Root Canal\n4. Whitening\n5. Crown\n6. Checkup\n7. Emergency");
+                        showQuickActions(['Routine Cleaning', 'Filling', 'Checkup', 'Emergency']);
+                    } else if (lowerMsg.includes('service') || lowerMsg.includes('what do you offer')) {
+                        conversationState = 'services_info';
+                        addBotMessage("We offer:\n- Comprehensive exams and cleanings\n- Fillings and restorations\n- Root canal therapy\n- Crowns and bridges\n- Teeth whitening\n- Orthodontics\n- Emergency care\nWhich service interests you?");
+                        showQuickActions(['Cleaning', 'Whitening', 'Orthodontics']);
+                    } else if (lowerMsg.includes('emergency')) {
+                        conversationState = 'emergency';
+                        addBotMessage("I understand this is urgent. Can you describe the issue? We have emergency slots available today and tomorrow.");
+                        showQuickActions(['Severe Pain', 'Broken Tooth', 'Swelling']);
+                    } else {
+                        addBotMessage("I can help you with:\n1. Scheduling appointments\n2. Information about our services\n3. Emergency care\n4. Directions to our office\nWhat would you like assistance with?");
+                        showQuickActions(['Appointment', 'Services', 'Directions']);
+                    }
+                    break;
+                    
+                case 'service':
+                    if (lowerMsg.includes('cleaning') || lowerMsg.includes('checkup')) {
+                        appointmentData.service = 'Routine Cleaning';
+                        conversationState = 'date_input';
+                        addBotMessage(`Good choice! "${appointmentData.service}" typically takes 45 minutes. Please provide the date you'd like for your appointment (MM/DD/YYYY):`);
+                    } else if (lowerMsg.includes('filling') || lowerMsg.includes('root canal') || lowerMsg.includes('crown') || lowerMsg.includes('whitening')) {
+                        appointmentData.service = userMessage;
+                        conversationState = 'date_input';
+                        addBotMessage(`"${appointmentData.service}" usually takes 1-2 hours. Please provide the date you'd like for your appointment (MM/DD/YYYY):`);
+                    } else if (lowerMsg.includes('emergency')) {
+                        appointmentData.service = 'Emergency Care';
+                        conversationState = 'emergency_details';
+                        addBotMessage("I understand this is urgent. Can you describe the issue? We have emergency slots available today and tomorrow.");
+                    } else {
+                        addBotMessage("Could you specify which service you need? Options: cleaning, filling, root canal, whitening, crown, checkup, or emergency.");
+                    }
+                    break;
+                    
+                case 'date_input':
+                    if (isValidDate(userMessage)) {
+                        selectedDate = userMessage;
+                        conversationState = 'time_input';
+                        addBotMessage("Perfect! Now please provide the time you'd like (e.g., 9:00 AM, 2:30 PM):");
+                    } else {
+                        addBotMessage("Please enter a valid date in MM/DD/YYYY format.");
+                    }
+                    break;
+                    
+                case 'time_input':
+                    selectedTime = userMessage;
+                    conversationState = 'name';
+                    addBotMessage(`Great! I've reserved ${selectedDate} at ${selectedTime} for ${appointmentData.service}. Now, could you please share your full name?`);
+                    break;
+                    
+                case 'name':
+                    if (userMessage.split(' ').length >= 2) {
+                        appointmentData.name = userMessage;
+                        conversationState = 'contact';
+                        addBotMessage(`Thank you, ${userMessage}! Please provide your phone number so we can confirm your appointment.`);
+                    } else {
+                        addBotMessage("Please enter your full name (first and last name).");
+                    }
+                    break;
+                    
+                case 'contact':
+                    if (userMessage.trim().length > 0) {
+                        appointmentData.phone = userMessage;
+                        conversationState = 'email';
+                        addBotMessage("Almost done! Please provide your email address for confirmation.");
+                    } else {
+                        addBotMessage("Please enter your phone number.");
+                    }
+                    break;
+                    
+                case 'email':
+                    if (isValidEmail(userMessage)) {
+                        appointmentData.email = userMessage;
+                        conversationState = 'confirm';
+                        
+                        // Show summary
+                        const summary = `
+                            Here's your appointment summary:
+                            Service: ${appointmentData.service}
+                            Date: ${selectedDate}
+                            Time: ${selectedTime}
+                            Name: ${appointmentData.name}
+                            Phone: ${appointmentData.phone}
+                            Email: ${appointmentData.email}
+                            
+                            Is this correct? Please reply with "Yes" to confirm or "No" to make changes.
+                        `;
+                        addBotMessage(summary);
+                        showQuickActions(['Yes', 'No']);
+                    } else {
+                        addBotMessage("Please enter a valid email address.");
+                    }
+                    break;
+                    
+                case 'confirm':
+                    if (lowerMsg.includes('yes') || lowerMsg.includes('confirm')) {
+                        // Submit to Google Apps Script
+                        submitToGoogleAppsScript(appointmentData);
+                    } else {
+                        addBotMessage("Let's start over. What type of dental service do you need?");
+                        conversationState = 'service';
+                    }
+                    break;
+                    
+                case 'emergency':
+                    appointmentData.emergency = userMessage;
+                    conversationState = 'name';
+                    addBotMessage(`Thank you for letting us know. We'll prioritize your case. Could you please share your full name for our emergency records?`);
+                    break;
+                    
+                case 'emergency_details':
+                    appointmentData.emergency_details = userMessage;
+                    conversationState = 'name';
+                    addBotMessage(`Thank you for sharing. Could you please provide your full name so we can prepare for your visit?`);
+                    break;
+                    
+                case 'services_info':
+                    if (lowerMsg.includes('cleaning') || lowerMsg.includes('whitening') || lowerMsg.includes('orthodontics')) {
+                        addBotMessage(`Our ${userMessage} service includes:\n- Professional assessment\n- Detailed procedure\n- Post-treatment care instructions\n- Follow-up recommendations\nWould you like to schedule this service?`);
+                        showQuickActions(['Schedule Now', 'More Info']);
+                    } else {
+                        addBotMessage("Would you like more information about any specific service, or shall we schedule an appointment?");
+                        showQuickActions(['Schedule Appointment', 'More Services']);
+                    }
+                    break;
+                    
+                default:
+                    addBotMessage("How else can I assist you today? You can ask about services, schedule an appointment, or get directions to our office.");
+                    showQuickActions(['Appointment', 'Services', 'Directions']);
+            }
+        }
+
+        function isValidDate(dateString) {
+            const regex = /^\d{2}\/\d{2}\/\d{4}$/;
+            if (!regex.test(dateString)) return false;
+            
+            const [month, day, year] = dateString.split('/');
+            const date = new Date(year, month - 1, day);
+            return date.getFullYear() == year && 
+                   date.getMonth() == month - 1 && 
+                   date.getDate() == day;
+        }
+
+        function isValidEmail(email) {
+            const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return regex.test(email);
+        }
+
+        function showQuickActions(actions) {
+            quickActions.innerHTML = '';
+            actions.forEach(action => {
+                const btn = document.createElement('button');
+                btn.className = 'quick-action-btn';
+                btn.innerHTML = `<i class="fas fa-${action.toLowerCase().includes('appointment') ? 'calendar-check' : action.toLowerCase().includes('service') ? 'list-alt' : action.toLowerCase().includes('emerg') ? 'heartbeat' : action.toLowerCase().includes('chang') ? 'sync-alt' : action.toLowerCase().includes('yes') ? 'check' : action.toLowerCase().includes('no') ? 'times' : 'star'}"></i> ${action}`;
+                btn.onclick = () => {
+                    userInput.value = action;
+                    handleUserInput();
+                };
+                quickActions.appendChild(btn);
+            });
+        }
+
+        function submitToGoogleAppsScript(data) {
+            statusMessage.textContent = "Processing your appointment...";
+            
+            // Your Google Apps Script URL is already integrated
+            const scriptUrl = 'https://script.google.com/macros/s/AKfycbzxgokRRcQgP-2bxKxoYEwYmy3qzsvYYFGYn9KKfVILQaGsPs4EpUi0AXszFSfu_VRwoA/exec';
+            
+            // Create form data
+            const formData = new FormData();
+            formData.append('timestamp', new Date().toISOString());
+            formData.append('name', data.name);
+            formData.append('phone', data.phone);
+            formData.append('email', data.email);
+            formData.append('service', data.service);
+            formData.append('date', selectedDate);
+            formData.append('time', selectedTime);
+            formData.append('emergency_details', data.emergency_details || '');
+            
+            // Submit to Google Apps Script
+            fetch(scriptUrl, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.result === 'success') {
+                    statusMessage.textContent = "Appointment confirmed and saved to our system!";
+                    addBotMessage("🎉 Your appointment has been scheduled successfully! A confirmation email has been sent to you. Thank you for choosing DentalCare Pro!");
+                    resetConversation();
+                } else {
+                    statusMessage.textContent = "Error submitting appointment. Please try again.";
+                    addBotMessage("There was an issue with your appointment. Would you like me to try again?");
+                    showQuickActions(['Try Again', 'Contact Office']);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                statusMessage.textContent = "Error submitting appointment. Please try again.";
+                addBotMessage("There was an issue with your appointment. Would you like me to try again?");
+                showQuickActions(['Try Again', 'Contact Office']);
+            });
+        }
+
+        function resetConversation() {
+            conversationState = 'initial';
+            setTimeout(() => {
+                addBotMessage("Is there anything else I can help you with today? You can ask about our services, schedule another appointment, or get directions to our office.");
+                showQuickActions(['Services', 'Directions', 'Contact Info']);
+            }, 1500);
+        }
+
+        // Initialize
+        scrollToBottom();
+    </script>
+</body>
+</html>
